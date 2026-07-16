@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I'm Sorry Sweetie 🥺</title>
+    <style>
+        /* Base & Background */
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #020111 0%, #20124d 100%);
+            color: #fff;
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Starry Night Animation */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            background: transparent url('https://s3-us-west-2.amazonaws.com/s.cdpn.io/1231630/stars.png') repeat top center;
+            z-index: -1;
+            animation: moveStars 50s linear infinite;
+        }
+        @keyframes moveStars {
+            from { background-position: 0 0; }
+            to { background-position: -1000px 500px; }
+        }
+
+        /* Live Clock */
+        #clock {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+            z-index: 100;
+        }
+
+        /* Container & Phases */
+        .container {
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+        }
+        .phase {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+        .active-phase {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Envelope & Letter */
+        .envelope-wrapper {
+            background: #ff4d6d;
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            cursor: pointer;
+            border: 2px solid #ffb3c1;
+        }
+        .envelope-flap {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100px;
+            background: #c9184a;
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transition: transform 1s ease-in-out;
+            transform-origin: top;
+        }
+        .letter {
+            background: #fff0f3;
+            color: #590d22;
+            width: 90%;
+            margin: 0 auto;
+            border-radius: 5px;
+            padding: 20px;
+            box-sizing: border-box;
+            position: absolute;
+            bottom: 10px;
+            left: 5%;
+            transition: transform 1.5s ease-in-out, height 1.5s;
+            height: 180px;
+            overflow: hidden;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+        }
+        .open-envelope .envelope-flap {
+            transform: rotateX(180deg);
+        }
+        .open-envelope .letter {
+            transform: translateY(-150px);
+            height: auto;
+            min-height: 250px; /* Adjusted height since gifs are removed */
+            z-index: 5;
+        }
+
+        /* Typography & Typewriter */
+        h1, h2 { color: #ffb3c1; text-shadow: 2px 2px 4px rgba(0,0,0,0.6); margin-bottom: 15px; }
+        .typewriter {
+            font-size: 16px;
+            line-height: 1.5;
+            text-align: left;
+            min-height: 150px;
+            font-weight: bold;
+        }
+
+        /* Buttons */
+        button {
+            background: linear-gradient(45deg, #ff4d6d, #c9184a);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 15px;
+            font-family: inherit;
+            font-weight: bold;
+        }
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 77, 109, 0.7);
+        }
+
+        /* Floating Hearts */
+        .floating-heart {
+            position: fixed;
+            bottom: -10%;
+            font-size: 24px;
+            animation: floatUp 4s linear forwards;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Heart Explosion */
+        .explosion-particle {
+            position: fixed;
+            top: 50%; left: 50%;
+            font-size: 30px;
+            pointer-events: none;
+            z-index: 2000;
+            animation: explode 1s ease-out forwards;
+        }
+        @keyframes explode {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(var(--rot)); opacity: 0; }
+        }
+
+        /* Final Popup */
+        #finalPopup {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: #fff0f3;
+            color: #590d22;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            z-index: 3000;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 85%;
+            max-width: 400px;
+            border: 3px solid #ff4d6d;
+        }
+        #finalPopup.show { transform: translate(-50%, -50%) scale(1); }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+    <div id="clock">⏳ Loading time...</div>
+    
+    <!-- Romantic Music -->
+    <audio id="bgMusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/16/audio_fbc9ba3c48.mp3?filename=romantic-piano-110058.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+        
+        <!-- Phase 1: The Envelope -->
+        <div id="phase1" class="phase active-phase">
+            <h2>You've Got a Letter 💌</h2>
+            <p>Click below to open...</p>
+            <button onclick="startPhase2()">🎵 Play Music & Open Envelope 🎵</button>
+        </div>
+
+        <!-- Phase 2: Unfolding Letter & Typewriter -->
+        <div id="phase2" class="phase">
+            <div class="envelope-wrapper" id="envelope">
+                <div class="envelope-flap"></div>
+                <div class="letter">
+                    <div id="typewriter" class="typewriter"></div>
+                </div>
+            </div>
+            <button id="nextBtn" style="display:none;" onclick="startPhase3()">Read Next... 🥺</button>
+        </div>
+
+        <!-- Phase 3: Forgiveness -->
+        <div id="phase3" class="phase">
+            <h2>I'm really, really sorry...</h2>
+            <p>I promise to pinch myself awake next time!</p>
+            <button onclick="forgiveMe()">🌹 Forgive Me? 🌹</button>
+        </div>
+
+        <!-- Phase 4: Happy Celebration -->
+        <div id="phase4" class="phase">
+            <h1 style="color: #ff4d6d; text-shadow: 2px 2px white;">I Love You Forever 🥰</h1>
+            <p>Thank you for forgiving this sleepy boy!</p>
+        </div>
+
+    </div>
+
+    <!-- Final Surprise Popup -->
+    <div id="finalPopup">
+        <h2>💍 Final Question...</h2>
+        <p>Will You Keep Loving This Sleepy Boy Forever? ❤️</p>
+        <button onclick="alert('Yayyy! I love you infinitely! 🥰❤️')">Yes! ❤️</button>
+        <button onclick="alert('Yayyy! I love you infinitely! 🥰❤️')">Absolutely Yes! 💖</button>
+    </div>
+
+    <script>
+        // Real Live Time Clock
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('clock').innerHTML = `⏳ ${timeString}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Floating Hearts Animation
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = ['💖', '❤️', '🥰', '💕'][Math.floor(Math.random() * 4)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 5000);
+        }
+        setInterval(createHeart, 800);
+
+        // Phase Transitions
+        function switchPhase(hideId, showId) {
+            document.getElementById(hideId).classList.remove('active-phase');
+            document.getElementById(showId).classList.add('active-phase');
+        }
+
+        // Phase 2: Open Envelope & Typewriter
+        const apologyText = "My dearest Sweetie,\n\nI am so deeply sorry... I know I promised to stay awake and talk to you, but my sleepy eyes betrayed me. You mean the world to me, and I hate that I made you wait. I miss your voice... Please forgive me? 🥺❤️";
+        let i = 0;
+        
+        function startPhase2() {
+            // Play Music
+            document.getElementById('bgMusic').play().catch(()=>console.log("Audio play blocked by browser"));
+            
+            switchPhase('phase1', 'phase2');
+            
+            // Trigger CSS envelope animation
+            setTimeout(() => {
+                document.getElementById('envelope').classList.add('open-envelope');
+            }, 500);
+
+            // Start typewriter after envelope opens
+            setTimeout(typeWriter, 2000);
+        }
+
+        function typeWriter() {
+            if (i < apologyText.length) {
+                let char = apologyText.charAt(i);
+                if (char === '\n') {
+                    document.getElementById("typewriter").innerHTML += "<br>";
+                } else {
+                    document.getElementById("typewriter").innerHTML += char;
+                }
+                i++;
+                setTimeout(typeWriter, 40); // typing speed
+            } else {
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            }
+        }
+
+        function startPhase3() {
+            switchPhase('phase2', 'phase3');
+        }
+
+        // Phase 4: Forgive Me & Explosions
+        function forgiveMe() {
+            switchPhase('phase3', 'phase4');
+            explodeHearts();
+            
+            // Show final popup after a short delay
+            setTimeout(() => {
+                document.getElementById('finalPopup').classList.add('show');
+            }, 3000);
+        }
+
+        function explodeHearts() {
+            for (let i = 0; i < 50; i++) {
+                let particle = document.createElement('div');
+                particle.classList.add('explosion-particle');
+                particle.innerHTML = ['❤️', '🎉', '🌹', '✨', '💖'][Math.floor(Math.random() * 5)];
+                
+                // Random directions for explosion
+                let tx = (Math.random() - 0.5) * 500 + 'px';
+                let ty = (Math.random() - 0.5) * 500 + 'px';
+                let rot = Math.random() * 360 + 'deg';
+                
+                particle.style.setProperty('--tx', tx);
+                particle.style.setProperty('--ty', ty);
+                particle.style.setProperty('--rot', rot);
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => { particle.remove(); }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
